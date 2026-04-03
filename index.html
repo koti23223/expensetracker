@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="icon.png" type="png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <style>
+    /* ── Design Tokens ─────────────────────────────────────── */
+    :root {
+      --primary:        #1a3c5e;
+      --primary-hover:  #254e7a;
+      --accent:         #e67e22;
+      --accent-hover:   #cf6d17;
+      --success:        #1e8c5a;
+      --success-bg:     #e8f7ef;
+      --success-border: #a3d9bc;
+      --danger:         #c0392b;
+      --danger-bg:      #fdf0ee;
+      --danger-border:  #e8b4ae;
+      --warning:        #d35400;
+      --bg-page:        #f4f6f9;
+      --bg-card:        #ffffff;
+      --bg-sidebar:     #1a3c5e;
+      --border:         #dde2ea;
+      --text-primary:   #1a202c;
+      --text-secondary: #5a6a7e;
+      --text-muted:     #8a97a8;
+      --radius:         10px;
+      --radius-lg:      16px;
+      --shadow-sm:      0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md:      0 4px 12px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.05);
+      --shadow-lg:      0 12px 32px rgba(26,60,94,0.14);
+      --transition:     all 0.22s ease;
+    }
+
+    /* ── Reset ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── Base ──────────────────────────────────────────────── */
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'DM Serif Display', serif;
+      line-height: 1.2;
+      color: var(--text-primary);
+      margin-bottom: 0.4rem;
+    }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.6rem; }
+    h3 { font-size: 1.25rem; }
+
+    p { margin-bottom: 0.75rem; color: var(--text-secondary); }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+    a:hover { color: var(--accent-hover); }
+
+    /* ── Layout ────────────────────────────────────────────── */
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ── Hidden backgrounds (kept in DOM for JS, visually inert) */
+    .nature-background { display: none !important; }
+    .green-leaves-bg   { display: none !important; }
+
+    /* ── Navbar ────────────────────────────────────────────── */
+    .navbar {
+      background: var(--primary);
+      box-shadow: 0 2px 8px rgba(26,60,94,0.25);
+      padding: 0;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+
+    .navbar-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 60px;
+      gap: 1rem;
+    }
+
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .navbar-brand span {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.35rem;
+      font-weight: 400;
+      color: #ffffff;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .navbar-brand span::before {
+      content: '₹';
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .navbar-nav {
+      display: flex;
+      list-style: none;
+      gap: 0.25rem;
+      align-items: center;
+    }
+
+    .navbar-nav a {
+      display: block;
+      padding: 0.45rem 0.85rem;
+      color: rgba(255,255,255,0.8);
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-radius: 6px;
+      transition: var(--transition);
+    }
+    .navbar-nav a:hover {
+      color: #ffffff;
+      background: rgba(255,255,255,0.12);
+    }
+    .navbar-nav .danger { color: #f08080; }
+    .navbar-nav .danger:hover { background: rgba(192,57,43,0.25); color: #ffb3b3; }
+
+    /* ── Main content padding ──────────────────────────────── */
+    #main-content {
+      padding: 2rem 20px 3rem;
+    }
+
+    /* ── Card ──────────────────────────────────────────────── */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── Buttons ───────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.6rem 1.25rem;
+      border-radius: var(--radius);
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+      user-select: none;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 4px 12px rgba(26,60,94,0.3);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    .btn-small {
+      padding: 0.3rem 0.7rem;
+      font-size: 0.8rem;
+      border-radius: 6px;
+    }
+
+    /* ── Forms ─────────────────────────────────────────────── */
+    .form-group { margin-bottom: 1.1rem; }
+
+    label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      background: #fff;
+      transition: var(--transition);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26,60,94,0.1);
+    }
+    input::placeholder { color: var(--text-muted); }
+
+    /* ── Auth pages ────────────────────────────────────────── */
+    .auth-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: calc(100vh - 60px);
+      padding: 2rem 1rem;
+      background: linear-gradient(135deg, #eef2f7 0%, #dde6f0 100%);
+    }
+
+    .glass-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      padding: 2.5rem 2.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .glass-card h2 {
+      margin-bottom: 0.25rem;
+      font-size: 1.75rem;
+    }
+
+    .glass-card::before {
+      content: '';
+      display: block;
+      width: 40px;
+      height: 4px;
+      background: var(--accent);
+      border-radius: 2px;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── Dashboard welcome ─────────────────────────────────── */
+    .welcome-section {
+      text-align: left;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .welcome-section h1 { font-size: 1.75rem; }
+    .welcome-section p { margin-bottom: 0; }
+
+    /* ── Summary grid ──────────────────────────────────────── */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .summary-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 1.5rem 1.75rem;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .summary-card::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 5px;
+      height: 100%;
+      border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    }
+
+    .summary-card h3 {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .summary-card .value {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2rem;
+      font-weight: 400;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+
+    .summary-card.primary::after { background: var(--primary); }
+    .summary-card.success::after { background: var(--success); }
+    .summary-card.danger::after  { background: var(--danger); }
+
+    .summary-card.primary .value { color: var(--primary); }
+    .summary-card.success .value { color: var(--success); }
+    .summary-card.danger  .value { color: var(--danger); }
+
+    /* ── Table ─────────────────────────────────────────────── */
+    .table-responsive {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .table th {
+      background: #f0f4f8;
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .table td {
+      padding: 0.85rem 1rem;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      border-bottom: 1px solid #f0f2f5;
+    }
+
+    .table tbody tr:last-child td { border-bottom: none; }
+    .table tbody tr:hover td { background: #fafbfd; }
+
+    /* ── Mobile entry cards ────────────────────────────────── */
+    .card-list { display: none; }
+
+    .entry-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      margin-bottom: 0.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .entry-card .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.35rem;
+    }
+
+    .entry-card .row strong { font-size: 0.9rem; color: var(--text-secondary); }
+
+    .entry-card .amount {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.3rem;
+      color: var(--primary);
+    }
+
+    .card-actions {
+      margin-top: 0.8rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    /* ── Messages ──────────────────────────────────────────── */
+    .message {
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius);
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .message.success {
+      background: var(--success-bg);
+      color: #155a3a;
+      border: 1px solid var(--success-border);
+    }
+
+    .message.error {
+      background: var(--danger-bg);
+      color: #7b2020;
+      border: 1px solid var(--danger-border);
+    }
+
+    /* ── Utilities ─────────────────────────────────────────── */
+    .text-muted   { color: var(--text-muted); font-size: 0.9rem; }
+    .text-center  { text-align: center; }
+    .d-none       { display: none !important; }
+    .content-overlay { position: relative; z-index: 1; }
+
+    /* ── Responsive ────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .navbar-container {
+        flex-wrap: wrap;
+        padding: 0.5rem 0;
+        gap: 0.25rem;
+      }
+
+      .navbar-brand span { font-size: 1.1rem; }
+
+      .navbar-nav {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 0.15rem;
+        padding-bottom: 0.35rem;
+        width: 100%;
+      }
+
+      .navbar-nav a { font-size: 0.78rem; padding: 0.35rem 0.6rem; }
+
+      #main-content { padding: 1.25rem 12px 2.5rem; }
+
+      .card { padding: 1.25rem 1rem; }
+
+      .glass-card { padding: 2rem 1.5rem; }
+
+      .table-responsive { display: none; }
+      .card-list         { display: block; }
+
+      .summary-grid { grid-template-columns: 1fr; gap: 0.85rem; }
+
+      .summary-card .value { font-size: 1.75rem; }
+
+      h1 { font-size: 1.5rem; }
+      h2 { font-size: 1.3rem; }
+
+      .btn { font-size: 0.85rem; padding: 0.55rem 1rem; }
+
+      div[style*="display: flex"][style*="gap"] {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .glass-card { padding: 1.5rem 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Nature Background - Only for auth pages -->
+  <div id="nature-background" class="nature-background d-none">
+    <div class="leaves">
+      <div class="set">
+        <div><img src="leaf_01.png" /></div>
+        <div><img src="leaf_02.png" /></div>
+        <div><img src="leaf_03.png" /></div>
+        <div><img src="leaf_04.png" /></div>
+        <div><img src="leaf_01.png" /></div>
+        <div><img src="leaf_02.png" /></div>
+        <div><img src="leaf_03.png" /></div>
+        <div><img src="leaf_04.png" /></div>
+      </div>
+    </div>
+    <img src="bg.jpg" class="bg" />
+    <img src="girl.png" class="girl" />
+    <img src="trees.png" class="trees" />
+  </div>
+
+  <!-- Green Leaves Background for other pages -->
+  <div id="green-leaves-bg" class="green-leaves-bg d-none"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container navbar-container">
+     <div class="navbar-brand"><span>Expense Tracker</span></div>
+
+      <ul class="navbar-nav">
+        <li><a href="#" id="dashboard-link">Dashboard</a></li>
+        <li><a href="#" id="add-expense-link">Add Expense</a></li>
+        <li><a href="#" id="track-expense-link">Track Expense</a></li>
+        <li><a href="#" id="download-bills-link">Download Bills</a></li>
+        <li><a href="#" id="logout-link" class="danger">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content Area -->
+  <main class="container content-overlay" id="main-content">
+    <!-- Dashboard View -->
+    <section id="dashboard-view" class="d-none">
+      <div class="welcome-section card">
+        <h1>Welcome, <span id="user-name">User</span></h1>
+        <p class="text-muted">Use the navigation to add, view, and download expense reports.</p>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card primary">
+          <h3>Available Amount</h3>
+          <div class="value" id="available-amount">₹0</div>
+        </div>
+        <div class="summary-card success">
+          <h3>Total Credits</h3>
+          <div class="value" id="total-credits">₹0</div>
+        </div>
+        <div class="summary-card danger">
+          <h3>Total Debits</h3>
+          <div class="value" id="total-debits">₹0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Add Expense View -->
+    <section id="add-expense-view" class="d-none">
+      <div class="card">
+        <h2>Add Entry</h2>
+        <form id="expense-form">
+          <div class="form-group">
+            <label for="date">Date</label>
+            <input type="date" id="date" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="amount">Amount</label>
+            <input type="number" id="amount" required min="0.01" step="0.01">
+          </div>
+          
+          <div class="form-group">
+            <label for="paid-type">Paid Type</label>
+            <select id="paid-type" required>
+              <option value="">Select</option>
+              <option value="Paid To">Paid To</option>
+              <option value="Paid By">Paid By</option>
+            </select>
+          </div>
+          
+          <div class="form-group d-none" id="other-name-group">
+            <label for="other-name">Name</label>
+            <input type="text" id="other-name">
+          </div>
+          
+          <div class="form-group">
+            <label for="reason">Reason</label>
+            <input type="text" id="reason" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="type">Type</label>
+            <select id="type" required>
+              <option value="Credit">Credit</option>
+              <option value="Debit">Debit</option>
+            </select>
+          </div>
+          
+          <button type="submit" class="btn btn-primary">Submit</button>
+        </form>
+        <div id="add-expense-message" class="message"></div>
+      </div>
+    </section>
+
+    <!-- Track Expense View -->
+    <section id="track-expense-view" class="d-none">
+      <div class="card">
+        <h2>Your Entries</h2>
+        <p class="text-muted" id="available-amount-text">Available Amount: ₹0</p>
+        
+        <!-- Desktop Table View -->
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Amount</th>
+                <th>Paid</th>
+                <th>Reason</th>
+                <th>Type</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="entries-table-body">
+              <!-- Entries will be populated here -->
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Mobile Card View -->
+        <div class="card-list" id="entries-card-list">
+          <!-- Entries will be populated here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Download Bills View -->
+    <section id="download-bills-view" class="d-none">
+      <div class="card">
+        <h2>Download Monthly PDF</h2>
+        
+        <div class="form-group">
+          <label for="month">Month</label>
+          <select id="month">
+            <option value="">--Select--</option>
+            <option value="1">January</option>
+            <option value="2">February</option>
+            <option value="3">March</option>
+            <option value="4">April</option>
+            <option value="5">May</option>
+            <option value="6">June</option>
+            <option value="7">July</option>
+            <option value="8">August</option>
+            <option value="9">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="year">Year</label>
+          <select id="year">
+            <!-- Years will be populated by JavaScript -->
+          </select>
+        </div>
+        
+        <div style="margin-top: 1rem; display: flex; gap: 1rem;">
+          <button id="download-btn" class="btn btn-primary">Generate & Download PDF</button>
+          <button id="email-btn" class="btn btn-primary">Send PDF by Email Now</button>
+        </div>
+        
+        <div id="download-message" class="message"></div>
+      </div>
+    </section>
+
+    <!-- Login View -->
+    <section id="login-view" class="auth-container">
+      <div class="glass-card">
+        <h2 class="text-center">Login</h2>
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-phone">Phone Number</label>
+            <input type="tel" id="login-phone" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" required>
+          </div>
+          
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+          
+          <p class="text-center text-muted" style="margin-top: 1rem;">
+            New user? <a href="#" id="register-link">Register</a>
+          </p>
+        </form>
+        <div id="login-message" class="message"></div>
+      </div>
+    </section>
+
+    <!-- Register View -->
+    <section id="register-view" class="auth-container d-none">
+      <div class="glass-card">
+        <h2 class="text-center">Register</h2>
+        <form id="register-form">
+          <div class="form-group">
+            <label for="register-name">Name</label>
+            <input type="text" id="register-name" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="register-phone">Phone Number</label>
+            <input type="tel" id="register-phone" required pattern="[0-9]{10}" placeholder="10 digits">
+          </div>
+          
+          <div class="form-group">
+            <label for="register-email">Email</label>
+            <input type="email" id="register-email" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="register-password">Password</label>
+            <input type="password" id="register-password" required minlength="6">
+          </div>
+          
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Register</button>
+          
+          <p class="text-center text-muted" style="margin-top: 1rem;">
+            Already have an account? <a href="#" id="login-link">Login</a>
+          </p>
+        </form>
+        <div id="register-message" class="message"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // API Configuration
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxMrQgtm-1so1LuzulDBaut4mXIi2UGI2NvOFJSi9aXaXnrIwm6qbVdRlhxklGrAQo9/exec';
+
+    // Utility API POST wrapper
+    async function apiPost(data) {
+      const body = new URLSearchParams();
+      Object.keys(data).forEach(k => body.append(k, typeof data[k] === 'object' ? JSON.stringify(data[k]) : data[k]));
+      const res = await fetch(API_URL, { method: 'POST', body });
+      if (!res.ok) throw new Error('Network response not ok');
+      return res.json();
+    }
+
+    // Application State
+    let currentUser = null;
+    let currentView = 'login';
+
+    // DOM Elements
+    const views = {
+      'dashboard': document.getElementById('dashboard-view'),
+      'add-expense': document.getElementById('add-expense-view'),
+      'track-expense': document.getElementById('track-expense-view'),
+      'download-bills': document.getElementById('download-bills-view'),
+      'login': document.getElementById('login-view'),
+      'register': document.getElementById('register-view')
+    };
+
+    // Navigation Elements
+    const navLinks = {
+      'dashboard': document.getElementById('dashboard-link'),
+      'add-expense': document.getElementById('add-expense-link'),
+      'track-expense': document.getElementById('track-expense-link'),
+      'download-bills': document.getElementById('download-bills-link'),
+      'logout': document.getElementById('logout-link'),
+      'register': document.getElementById('register-link'),
+      'login': document.getElementById('login-link')
+    };
+
+    // Background elements
+    const natureBackground = document.getElementById('nature-background');
+    const greenLeavesBg = document.getElementById('green-leaves-bg');
+
+    // Initialize the application
+    function initApp() {
+      // Check if user is logged in
+      const userPhone = localStorage.getItem('userPhone');
+      const userName = localStorage.getItem('userName');
+      
+      if (userPhone) {
+        currentUser = { phone: userPhone, name: userName };
+        showView('dashboard');
+        loadDashboardSummary();
+      } else {
+        showView('login');
+      }
+      
+      // Set up navigation event listeners
+      setupNavigation();
+      
+      // Set up form event listeners
+      setupForms();
+      
+      // Populate year dropdown for download bills
+      populateYearDropdown();
+    }
+
+    // Show a specific view and hide others
+    function showView(viewName) {
+      // Hide all views
+      Object.values(views).forEach(view => {
+        view.classList.add('d-none');
+      });
+      
+      // Show the requested view
+      views[viewName].classList.remove('d-none');
+      currentView = viewName;
+      
+      // Update navigation visibility
+      const isAuthenticated = currentUser !== null;
+      const navItems = document.querySelectorAll('.navbar-nav li');
+      
+      if (isAuthenticated) {
+        navItems.forEach(item => item.style.display = 'list-item');
+        document.getElementById('user-name').textContent = currentUser.name || currentUser.phone;
+      } else {
+        navItems.forEach(item => item.style.display = 'none');
+      }
+      
+      // Backgrounds are handled via CSS only — no JS overrides needed
+    }
+
+    // Set up navigation event listeners
+    function setupNavigation() {
+      navLinks.dashboard.addEventListener('click', (e) => {
+        e.preventDefault();
+        showView('dashboard');
+        loadDashboardSummary();
+      });
+      
+      navLinks['add-expense'].addEventListener('click', (e) => {
+        e.preventDefault();
+        showView('add-expense');
+      });
+      
+      navLinks['track-expense'].addEventListener('click', (e) => {
+        e.preventDefault();
+        showView('track-expense');
+        loadEntries();
+      });
+      
+      navLinks['download-bills'].addEventListener('click', (e) => {
+        e.preventDefault();
+        showView('download-bills');
+      });
+      
+      navLinks.logout.addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.clear();
+        currentUser = null;
+        showView('login');
+      });
+      
+      navLinks.register.addEventListener('click', (e) => {
+        e.preventDefault();
+        showView('register');
+      });
+      
+      navLinks.login.addEventListener('click', (e) => {
+        e.preventDefault();
+        showView('login');
+      });
+    }
+
+    // Set up form event listeners
+    function setupForms() {
+      // Login form
+      document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const phone = document.getElementById('login-phone').value.trim();
+        const password = document.getElementById('login-password').value;
+        const messageEl = document.getElementById('login-message');
+        
+        messageEl.textContent = '';
+        messageEl.className = 'message';
+        
+        try {
+          const res = await apiPost({ action: 'login', phone, password });
+          if (res.success) {
+            localStorage.setItem('userPhone', phone);
+            localStorage.setItem('userName', res.name || '');
+            currentUser = { phone, name: res.name || '' };
+            showView('dashboard');
+            loadDashboardSummary();
+          } else {
+            messageEl.textContent = res.error || 'Invalid credentials';
+            messageEl.className = 'message error';
+          }
+        } catch (err) {
+          messageEl.textContent = 'Network or server error';
+          messageEl.className = 'message error';
+        }
+      });
+      
+      // Register form
+      document.getElementById('register-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('register-name').value.trim();
+        const phone = document.getElementById('register-phone').value.trim();
+        const email = document.getElementById('register-email').value.trim();
+        const password = document.getElementById('register-password').value;
+        const messageEl = document.getElementById('register-message');
+        
+        messageEl.textContent = '';
+        messageEl.className = 'message';
+        
+        if (!phone || !email) {
+          messageEl.textContent = 'Phone and Email are required';
+          messageEl.className = 'message error';
+          return;
+        }
+        
+        try {
+          const res = await apiPost({ action: 'register', name, phone, email, password });
+          if (res.success) {
+            localStorage.setItem('userPhone', phone);
+            localStorage.setItem('userName', name);
+            currentUser = { phone, name };
+            showView('dashboard');
+            loadDashboardSummary();
+          } else {
+            messageEl.textContent = res.error || 'Registration failed';
+            messageEl.className = 'message error';
+          }
+        } catch (err) {
+          messageEl.textContent = 'Network or server error';
+          messageEl.className = 'message error';
+        }
+      });
+      
+      // Add expense form
+      document.getElementById('expense-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const phone = localStorage.getItem('userPhone');
+        const payload = {
+          action: 'addEntry',
+          phone,
+          date: document.getElementById('date').value,
+          amount: parseFloat(document.getElementById('amount').value),
+          paidType: document.getElementById('paid-type').value,
+          otherName: document.getElementById('other-name').value || '',
+          reason: document.getElementById('reason').value,
+          type: document.getElementById('type').value
+        };
+        
+        const messageEl = document.getElementById('add-expense-message');
+        messageEl.textContent = '';
+        messageEl.className = 'message';
+        
+        try {
+          const res = await apiPost(payload);
+          if (res.success) {
+            messageEl.textContent = 'Entry added successfully';
+            messageEl.className = 'message success';
+            document.getElementById('expense-form').reset();
+            document.getElementById('other-name-group').classList.add('d-none');
+          } else {
+            messageEl.textContent = res.error || 'Error adding entry';
+            messageEl.className = 'message error';
+          }
+        } catch (err) {
+          messageEl.textContent = 'Network error';
+          messageEl.className = 'message error';
+        }
+      });
+      
+      // Paid type change handler
+      document.getElementById('paid-type').addEventListener('change', () => {
+        const paidType = document.getElementById('paid-type').value;
+        const otherNameGroup = document.getElementById('other-name-group');
+        
+        if (paidType) {
+          otherNameGroup.classList.remove('d-none');
+        } else {
+          otherNameGroup.classList.add('d-none');
+        }
+      });
+      
+      // Download PDF button
+      document.getElementById('download-btn').addEventListener('click', async () => {
+        const month = document.getElementById('month').value;
+        const year = document.getElementById('year').value;
+        const messageEl = document.getElementById('download-message');
+        
+        if (!month || !year) {
+          alert('Please select month and year');
+          return;
+        }
+        
+        const phone = localStorage.getItem('userPhone');
+        const res = await apiPost({ action: 'generatePDF', phone, month, year, inline: 'false' });
+        
+        if (res.success && res.url) {
+          window.open(res.url, '_blank');
+        } else {
+          messageEl.textContent = res.error || 'Failed to generate PDF';
+          messageEl.className = 'message error';
+        }
+      });
+      
+      // Email PDF button
+      document.getElementById('email-btn').addEventListener('click', async () => {
+        const month = document.getElementById('month').value;
+        const year = document.getElementById('year').value;
+        const messageEl = document.getElementById('download-message');
+        
+        if (!month || !year) {
+          alert('Please select month and year');
+          return;
+        }
+        
+        const phone = localStorage.getItem('userPhone');
+        const res = await apiPost({ action: 'emailReportNow', phone, month, year });
+        
+        if (res.success) {
+          messageEl.textContent = 'Email sent successfully';
+          messageEl.className = 'message success';
+        } else {
+          messageEl.textContent = res.error || 'Error sending email';
+          messageEl.className = 'message error';
+        }
+      });
+    }
+
+    // Load dashboard summary
+    async function loadDashboardSummary() {
+      try {
+        const res = await apiPost({ action: 'getSummary', phone: currentUser.phone });
+        if (res.success) {
+          document.getElementById('available-amount').textContent = '₹' + res.available.toFixed(2);
+          document.getElementById('total-credits').textContent = '₹' + res.credits.toFixed(2);
+          document.getElementById('total-debits').textContent = '₹' + res.debits.toFixed(2);
+        }
+      } catch (e) {
+        console.error('Error loading dashboard summary:', e);
+      }
+    }
+
+    // Load entries for track expense view
+    async function loadEntries() {
+      const phone = localStorage.getItem('userPhone');
+      const res = await apiPost({ action: 'getEntries', phone });
+      
+      if (!res.success) return;
+      
+      const entries = res.entries || [];
+      
+      // Compute sums
+      let credits = 0, debits = 0;
+      entries.forEach(e => {
+        if (e.Type === 'Credit') credits += Number(e.Amount || 0);
+        else debits += Number(e.Amount || 0);
+      });
+      
+      document.getElementById('available-amount-text').textContent = 
+        'Available Amount: ₹' + (credits - debits).toFixed(2);
+      
+      // Desktop table view
+      const tableBody = document.getElementById('entries-table-body');
+      tableBody.innerHTML = '';
+      
+      entries.forEach(e => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${e.Date || ''}</td>
+          <td>₹${parseFloat(e.Amount || 0).toFixed(2)}</td>
+          <td>${e.PaidType} ${e.Name ? ('- ' + e.Name) : ''}</td>
+          <td>${e.Reason || ''}</td>
+          <td>${e.Type || ''}</td>
+          <td>
+            <button class="btn btn-primary btn-small edit-entry" data-id="${e.Id}">Edit</button>
+            <button class="btn btn-danger btn-small delete-entry" data-id="${e.Id}">Delete</button>
+          </td>
+        `;
+        tableBody.appendChild(tr);
+      });
+      
+      // Mobile card view
+      const cardList = document.getElementById('entries-card-list');
+      cardList.innerHTML = '';
+      
+      entries.forEach(e => {
+        const card = document.createElement('div');
+        card.className = 'entry-card';
+        card.innerHTML = `
+          <div class="row">
+            <div><strong>${e.Date}</strong></div>
+            <div class="amount">₹${parseFloat(e.Amount || 0).toFixed(2)}</div>
+          </div>
+          <div class="text-muted">${e.PaidType} ${e.Name ? ('- ' + e.Name) : ''}</div>
+          <div>${e.Reason}</div>
+          <div class="card-actions">
+            <button class="btn btn-primary btn-small edit-entry" data-id="${e.Id}">Edit</button>
+            <button class="btn btn-danger btn-small delete-entry" data-id="${e.Id}">Delete</button>
+          </div>
+        `;
+        cardList.appendChild(card);
+      });
+      
+      // Add event listeners to edit and delete buttons
+      document.querySelectorAll('.edit-entry').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const entry = entries.find(x => x.Id === id);
+          if (!entry) return alert('Entry not found');
+          
+          const newDate = prompt('Date', entry.Date) || entry.Date;
+          const newAmount = prompt('Amount', entry.Amount) || entry.Amount;
+          const newReason = prompt('Reason', entry.Reason) || entry.Reason;
+          const newType = prompt('Type (Credit/Debit)', entry.Type) || entry.Type;
+          const newPaidType = prompt('Paid Type (Paid To/Paid By)', entry.PaidType) || entry.PaidType;
+          const newName = prompt('Name (if any)', entry.Name || '') || entry.Name || '';
+          
+          editEntry(id, newDate, newAmount, newReason, newType, newPaidType, newName);
+        });
+      });
+      
+      document.querySelectorAll('.delete-entry').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          if (confirm('Are you sure you want to delete this entry?')) {
+            deleteEntry(id);
+          }
+        });
+      });
+    }
+
+    // Edit an entry
+    async function editEntry(id, date, amount, reason, type, paidType, name) {
+      const phone = localStorage.getItem('userPhone');
+      const res = await apiPost({
+        action: 'editEntry',
+        phone,
+        id,
+        Date: date,
+        Amount: amount,
+        Reason: reason,
+        Type: type,
+        PaidType: paidType,
+        Name: name
+      });
+      
+      if (res.success) {
+        loadEntries();
+      } else {
+        alert(res.error || 'Error editing entry');
+      }
+    }
+
+    // Delete an entry
+    async function deleteEntry(id) {
+      const phone = localStorage.getItem('userPhone');
+      const res = await apiPost({ action: 'deleteEntry', phone, id });
+      
+      if (res.success) {
+        loadEntries();
+      } else {
+        alert(res.error || 'Error deleting entry');
+      }
+    }
+
+    // Populate year dropdown for download bills
+    function populateYearDropdown() {
+      const yearSelect = document.getElementById('year');
+      const currentYear = new Date().getFullYear();
+      
+      for (let y = currentYear; y >= currentYear - 5; y--) {
+        const option = document.createElement('option');
+        option.value = y;
+        option.textContent = y;
+        yearSelect.appendChild(option);
+      }
+    }
+
+    // Initialize the application when the DOM is loaded
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
