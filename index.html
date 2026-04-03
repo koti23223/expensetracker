@@ -188,7 +188,101 @@
       user-select: none;
       letter-spacing: 0.01em;
     }
+.summary-card {
+  background: linear-gradient(135deg, #ffffff, #f8fafc);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  padding: 1.6rem;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.25s ease;
+}
 
+.summary-card:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.1);
+}
+
+/* Glow strip animation */
+.summary-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 100%;
+  border-radius: 0 16px 16px 0;
+  animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+  from { opacity: 0.6; }
+  to { opacity: 1; }
+}
+
+.summary-card .value {
+  font-size: 2.2rem;
+  letter-spacing: 0.5px;
+  font-weight: 500;
+}
+
+/* Subtle animation when value appears */
+.value {
+  animation: fadeInUp 0.4s ease;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.summary-card.primary {
+  background: linear-gradient(135deg, #e8f1ff, #ffffff);
+}
+
+.summary-card.success {
+  background: linear-gradient(135deg, #e8f7ef, #ffffff);
+}
+
+.summary-card.danger {
+  background: linear-gradient(135deg, #fdf0ee, #ffffff);
+}
+.small-spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(0,0,0,0.1);
+  border-top: 3px solid var(--primary);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  display: inline-block;
+}
+.loading-box {
+  width: 60px;
+  height: 20px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eee, #f5f5f5, #eee);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.card, .summary-card {
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
     .btn-primary {
       background: var(--primary);
       color: #fff;
@@ -219,7 +313,18 @@
 
     /* ── Forms ─────────────────────────────────────────────── */
     .form-group { margin-bottom: 1.1rem; }
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  border-top: 2px solid transparent;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
 
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
     label {
       display: block;
       margin-bottom: 0.4rem;
@@ -257,7 +362,15 @@
       padding: 2rem 1rem;
       background: linear-gradient(135deg, #eef2f7 0%, #dde6f0 100%);
     }
-
+.small-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #ccc;
+  border-top: 2px solid var(--primary);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  display: inline-block;
+}
     .glass-card {
       width: 100%;
       max-width: 440px;
@@ -803,29 +916,34 @@
     }
 
     // Show a specific view and hide others
-    function showView(viewName) {
-      // Hide all views
-      Object.values(views).forEach(view => {
-        view.classList.add('d-none');
-      });
-      
-      // Show the requested view
-      views[viewName].classList.remove('d-none');
-      currentView = viewName;
-      
-      // Update navigation visibility
-      const isAuthenticated = currentUser !== null;
-      const navItems = document.querySelectorAll('.navbar-nav li');
-      
-      if (isAuthenticated) {
-        navItems.forEach(item => item.style.display = 'list-item');
-        document.getElementById('user-name').textContent = currentUser.name || currentUser.phone;
-      } else {
-        navItems.forEach(item => item.style.display = 'none');
-      }
-      
-      // Backgrounds are handled via CSS only — no JS overrides needed
-    }
+   function showView(viewName) {
+  // Hide all views
+  Object.values(views).forEach(view => {
+    view.classList.add('d-none');
+  });
+  
+  // Show the requested view
+  views[viewName].classList.remove('d-none');
+  currentView = viewName;
+  
+  // Update navigation visibility
+  const isAuthenticated = currentUser !== null;
+  const navItems = document.querySelectorAll('.navbar-nav li');
+  
+  if (isAuthenticated) {
+    navItems.forEach(item => item.style.display = 'list-item');
+    document.getElementById('user-name').textContent = currentUser.name || currentUser.phone;
+  } else {
+    navItems.forEach(item => item.style.display = 'none');
+  }
+
+  // 👉 ADD THIS BLOCK (important)
+  if (viewName === 'dashboard') {
+    document.getElementById('available-amount').innerHTML = '<span class="small-spinner"></span>';
+    document.getElementById('total-credits').innerHTML = '<span class="small-spinner"></span>';
+    document.getElementById('total-debits').innerHTML = '<span class="small-spinner"></span>';
+  }
+}
 
     // Set up navigation event listeners
     function setupNavigation() {
@@ -872,69 +990,85 @@
     // Set up form event listeners
     function setupForms() {
       // Login form
-      document.getElementById('login-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const phone = document.getElementById('login-phone').value.trim();
-        const password = document.getElementById('login-password').value;
-        const messageEl = document.getElementById('login-message');
-        
-        messageEl.textContent = '';
-        messageEl.className = 'message';
-        
-        try {
-          const res = await apiPost({ action: 'login', phone, password });
-          if (res.success) {
-            localStorage.setItem('userPhone', phone);
-            localStorage.setItem('userName', res.name || '');
-            currentUser = { phone, name: res.name || '' };
-            showView('dashboard');
-            loadDashboardSummary();
-          } else {
-            messageEl.textContent = res.error || 'Invalid credentials';
-            messageEl.className = 'message error';
-          }
-        } catch (err) {
-          messageEl.textContent = 'Network or server error';
-          messageEl.className = 'message error';
-        }
-      });
-      
+      const loginBtn = document.querySelector('#login-form button');
+
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const phone = document.getElementById('login-phone').value.trim();
+  const password = document.getElementById('login-password').value;
+  const messageEl = document.getElementById('login-message');
+
+  messageEl.textContent = '';
+  messageEl.className = 'message';
+
+  // Show loading
+  loginBtn.disabled = true;
+  loginBtn.innerHTML = `<div class="spinner"></div> Logging in...`;
+
+  try {
+    const res = await apiPost({ action: 'login', phone, password });
+
+    if (res.success) {
+      localStorage.setItem('userPhone', phone);
+      localStorage.setItem('userName', res.name || '');
+      currentUser = { phone, name: res.name || '' };
+      showView('dashboard');
+      loadDashboardSummary();
+    } else {
+      messageEl.textContent = res.error || 'Invalid credentials';
+      messageEl.className = 'message error';
+    }
+  } catch (err) {
+    messageEl.textContent = 'Network or server error';
+    messageEl.className = 'message error';
+  }
+
+  // Reset button
+  loginBtn.disabled = false;
+  loginBtn.innerHTML = 'Login';
+});
       // Register form
-      document.getElementById('register-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const name = document.getElementById('register-name').value.trim();
-        const phone = document.getElementById('register-phone').value.trim();
-        const email = document.getElementById('register-email').value.trim();
-        const password = document.getElementById('register-password').value;
-        const messageEl = document.getElementById('register-message');
-        
-        messageEl.textContent = '';
-        messageEl.className = 'message';
-        
-        if (!phone || !email) {
-          messageEl.textContent = 'Phone and Email are required';
-          messageEl.className = 'message error';
-          return;
-        }
-        
-        try {
-          const res = await apiPost({ action: 'register', name, phone, email, password });
-          if (res.success) {
-            localStorage.setItem('userPhone', phone);
-            localStorage.setItem('userName', name);
-            currentUser = { phone, name };
-            showView('dashboard');
-            loadDashboardSummary();
-          } else {
-            messageEl.textContent = res.error || 'Registration failed';
-            messageEl.className = 'message error';
-          }
-        } catch (err) {
-          messageEl.textContent = 'Network or server error';
-          messageEl.className = 'message error';
-        }
-      });
-      
+      const registerBtn = document.querySelector('#register-form button');
+
+document.getElementById('register-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const name = document.getElementById('register-name').value.trim();
+  const phone = document.getElementById('register-phone').value.trim();
+  const email = document.getElementById('register-email').value.trim();
+  const password = document.getElementById('register-password').value;
+  const messageEl = document.getElementById('register-message');
+
+  messageEl.textContent = '';
+  messageEl.className = 'message';
+
+  // Show loading
+  registerBtn.disabled = true;
+  registerBtn.innerHTML = `<div class="spinner"></div> Registering...`;
+
+  try {
+    const res = await apiPost({ action: 'register', name, phone, email, password });
+
+    if (res.success) {
+      localStorage.setItem('userPhone', phone);
+      localStorage.setItem('userName', name);
+      currentUser = { phone, name };
+      showView('dashboard');
+      loadDashboardSummary();
+    } else {
+      messageEl.textContent = res.error || 'Registration failed';
+      messageEl.className = 'message error';
+    }
+  } catch (err) {
+    messageEl.textContent = 'Network or server error';
+    messageEl.className = 'message error';
+  }
+
+  // Reset button
+  registerBtn.disabled = false;
+  registerBtn.innerHTML = 'Register';
+});
       // Add expense form
       document.getElementById('expense-form').addEventListener('submit', async (e) => {
         e.preventDefault();
