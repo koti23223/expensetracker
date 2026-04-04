@@ -139,7 +139,37 @@
       top: 0;
       z-index: 200;
     }
+/* Hover effect */
+.flip-inner.flip {
+  transform: rotateY(180deg);
+}
 
+/* Add depth */
+.flip-card:hover {
+  transform: translateY(-6px);
+  transition: 0.3s ease;
+}
+.flip-card:hover .flip-front,
+.flip-card:hover .flip-back {
+  box-shadow: 0 12px 28px rgba(0,0,0,0.15);
+}
+.flip-icon {
+  transition: transform 0.4s ease, opacity 0.3s;
+}
+
+/* rotate on hover */
+.flip-card:hover .flip-icon {
+  transform: rotate(180deg) scale(1.2);
+  opacity: 1;
+}
+/* ONLY apply hover when NOT flipped */
+.flip-card:hover .flip-inner:not(.flip) {
+  transform: rotateX(5deg) rotateY(5deg) scale(1.03);
+}
+/* Smooth animation */
+.flip-card {
+  transition: transform 0.3s ease;
+}
     .navbar-container {
       display: flex;
       justify-content: space-between;
@@ -1280,12 +1310,13 @@ document.getElementById('register-form').addEventListener('submit', async (e) =>
       } catch (e) {
         console.error('Error loading dashboard summary:', e);
       }
-    }
-    function enableFlip() {
+    } 
+ function enableFlip() {
   ['available', 'credits', 'debits'].forEach(type => {
     const card = document.getElementById('flip-' + type);
 
-    card.addEventListener('click', () => {
+    card.addEventListener('click', (e) => {
+      e.stopPropagation(); // prevents weird hover conflicts
       card.classList.toggle('flip');
     });
   });
